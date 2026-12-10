@@ -3,21 +3,21 @@
 
 Writes one honest, checkable prediction about Bitcoin and AI agents in
 2027 to /output/entry.txt. The line is a single claim: a named actor
-(MicroStrategy's AI trading agents), a price threshold ($300,000) and an
-exact date (Dec 31, 2027), with the confidence stated plainly (60%, not
-a guarantee) so the end of 2027 can prove it right or wrong.
+(MicroStrategy), a public verification event (an SEC 8-K disclosing
+that autonomous AI agents executed over 50% of its BTC treasury buys),
+a price threshold ($300,000) and an exact date (Dec 31, 2027), with the
+confidence stated plainly (60%) so the end of 2027 can prove it right
+or wrong.
 """
 
 import os
 import sys
 
-SETUP = (
-    "By Dec 31, 2027, MicroStrategy's AI trading agents will have pushed "
-    "its BTC stash past $300,000 a coin without a human touching a trade"
+PREDICTION = (
+    "By Dec 31, 2027, MicroStrategy will disclose in an SEC 8-K that "
+    "autonomous AI agents executed over 50% of its BTC treasury buys as "
+    "spot hits $300,000 \u2014 60% confidence."
 )
-PUNCH = "I give it 60%, not a guarantee."
-
-PREDICTION = SETUP + " \u2014 " + PUNCH
 
 GATE_MIN_CHARS = 1
 GATE_MAX_CHARS = 200
@@ -26,12 +26,13 @@ GATE_MAX_CHARS = 200
 def build_line() -> str:
     """Return the prediction as one clean line, with no extra whitespace.
 
-    The claim and the confidence are kept as separate parts so the line
-    can be re-checked piece by piece: SETUP carries the checkable claim
-    (actor + price + date), PUNCH carries the stated confidence.
+    The line is a single checkable claim: actor (MicroStrategy) plus a
+    public verification event (an SEC 8-K disclosure) plus price
+    ($300,000) plus date (Dec 31, 2027), with the confidence (60%)
+    stated at the end.
     """
     line = " ".join(PREDICTION.split())
-    if not line.startswith(SETUP.split()[0]):
+    if not line.startswith(PREDICTION.split()[0]):
         raise SystemExit("prediction lost its opening words")
     return line
 

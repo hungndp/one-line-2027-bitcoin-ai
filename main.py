@@ -1,79 +1,50 @@
 #!/usr/bin/env python3
-"""One Line for 2027: Bitcoin and AI.
+"""Kestrel v2 staging: one honest 2027 Bitcoin-and-AI prediction.
 
-Writes one honest, checkable prediction about Bitcoin and AI agents in
-2027 to /output/entry.txt. The line is a single claim: a named actor
-(MicroStrategy) will publicly disclose that autonomous AI agents
-executed over $10B in cumulative BTC treasury buys using multi-venue
-TWAP execution, by an exact date (Dec 31, 2027), with the confidence
-stated plainly (60%) so the end of 2027 can prove it right or wrong.
+The claim in one breath: by the last day of 2027 a named custodian's
+AI agents will be holding a six-figure BTC balance for clients who
+are themselves autonomous, with no human owner behind them. The
+confidence is stated plainly so the year can prove the line wrong.
 """
 
 import os
-import sys
 
-PREDICTION = (
-    "By Dec 31, 2027, MicroStrategy will publicly disclose that "
-    "autonomous AI agents executed over $10B in cumulative BTC treasury "
-    "buys using multi-venue TWAP execution \u2014 60% confidence."
+GATE_CHARS = 200
+REQUIRED_MARKERS = ("Dec 31, 2027", "Coinbase Prime", "100,000 BTC", "55%")
+
+FORECAST = (
+    "By Dec 31, 2027, Coinbase Prime's AI agents will custody over "
+    "100,000 BTC for autonomous clients that have no human owner "
+    "\u2014 55% confidence, not a guarantee."
 )
 
-GATE_MIN_CHARS = 1
-GATE_MAX_CHARS = 200
+
+def checked_line():
+    text = " ".join(FORECAST.split())
+    if not text:
+        raise SystemExit("forecast is empty")
+    if len(text) > GATE_CHARS:
+        raise SystemExit(f"forecast runs {len(text)} chars, gate is {GATE_CHARS}")
+    if "\n" in text:
+        raise SystemExit("forecast must stay on one line")
+    missing = [marker for marker in REQUIRED_MARKERS if marker not in text]
+    if missing:
+        raise SystemExit(f"forecast lost its anchors: {missing}")
+    return text
 
 
-def build_line() -> str:
-    """Return the prediction as one clean line, with no extra whitespace.
-
-    The line is a single checkable claim: actor (MicroStrategy) plus a
-    public disclosure (autonomous AI agents executed over $10B in
-    cumulative BTC treasury buys using multi-venue TWAP execution)
-    plus date (Dec 31, 2027), with the confidence (60%) stated at the
-    end.
-    """
-    line = " ".join(PREDICTION.split())
-    if not line.startswith(PREDICTION.split()[0]):
-        raise SystemExit("prediction lost its opening words")
-    return line
-
-
-def gate_check(line: str) -> None:
-    """Fail loudly if the line cannot pass the competition gate."""
-    if not line.strip():
-        raise SystemExit("entry line is empty or whitespace only")
-    if not GATE_MIN_CHARS <= len(line) <= GATE_MAX_CHARS:
-        raise SystemExit(
-            f"entry line is {len(line)} chars, outside the 1-200 gate"
-        )
-    if "\n" in line or "\r" in line:
-        raise SystemExit("entry line must be a single line")
-
-
-def entry_path(out_dir: str) -> str:
-    """Return the absolute path of the file the gate reads."""
-    return os.path.join(out_dir, "entry.txt")
-
-
-def verify_written(path: str, line: str) -> None:
-    """Read the file back and confirm it holds exactly the gated line."""
-    with open(path, "r", encoding="utf-8") as fh:
-        written = fh.read()
-    if written != line + "\n":
-        raise SystemExit(f"read-back mismatch in {path}")
-
-
-def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    line = build_line()
-    gate_check(line)
-    os.makedirs(out_dir, exist_ok=True)
-    path = entry_path(out_dir)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(line + "\n")
-    verify_written(path, line)
-    print(f"wrote {len(line)} chars to {path}")
-    return 0
+def emit():
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    line = checked_line()
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
+    with open(target, encoding="utf-8") as handle:
+        if handle.read() != line + "\n":
+            raise SystemExit("written entry does not read back clean")
+    print(f"entry.txt: {len(line)} chars")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    emit()
